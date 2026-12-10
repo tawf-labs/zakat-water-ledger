@@ -18,7 +18,21 @@ const INBOX_ABI = ["function depositEth(address destAddr) payable returns (uint2
 
 const FUND_AMOUNT_ETH = process.env.SEPOLIA_FUND_AMOUNT || "0.01";
 const BRIDGE_AMOUNT_ETH = process.env.ARBITRUM_BRIDGE_AMOUNT || "0.005";
+const MAX_ETH_PER_TX = ethers.parseEther("0.5");
 const DRY_RUN = process.env.ZWL_FUND_DRY_RUN === "true";
+const MAINNET_CHAIN_IDS = new Set([1n, 42161n]);
+const SEPOLIA_CHAIN_ID = 11155111n;
+const ARB_SEPOLIA_CHAIN_ID = 421614n;
+
+function parseBoundedEth(label: string, raw: string): bigint {
+  const wei = ethers.parseEther(raw);
+  if (wei <= 0n || wei > MAX_ETH_PER_TX) {
+    throw new Error(
+      `[fund] ${label}=${raw} di luar batas aman (harus > 0 dan <= ${ethers.formatEther(MAX_ETH_PER_TX)} ETH)`,
+    );
+  }
+  return wei;
+}
 
 async function printBalances(
   phase: string,
@@ -48,8 +62,21 @@ async function main(): Promise<void> {
   const [admin, reporter, verifier] = signers;
   const accounts: Signer[] = [admin, reporter, verifier];
   const l2 = new ethers.JsonRpcProvider(arbSepoliaRpcUrl());
-  const fundWei = ethers.parseEther(FUND_AMOUNT_ETH);
-  const bridgeWei = ethers.parseEther(BRIDGE_AMOUNT_ETH);
+  const l1Network = await ethers.provider.getNetwork();
+  const l2Network = await l2.getNetwork();
+  if (MAINNET_CHAIN_IDS.has(l1Network.chainId) || MAINNET_CHAIN_IDS.has(l2Network.chainId)) {
+    throw new Error(
+      `[fund] menolak berjalan di mainnet (l1=${l1Network.chainId}, l2=${l2Network.chainId})`,
+    );
+  }
+  if (l1Network.chainId !== SEPOLIA_CHAIN_ID || l2Network.chainId !== ARB_SEPOLIA_CHAIN_ID) {
+    throw new Error(
+      `[fund] chainId tidak sesuai testnet (l1=${l1Network.chainId}, l2=${l2Network.chainId})`,
+    );
+  }
+
+  const fundWei = parseBoundedEth("SEPOLIA_FUND_AMOUNT", FUND_AMOUNT_ETH);
+  const bridgeWei = parseBoundedEth("ARBITRUM_BRIDGE_AMOUNT", BRIDGE_AMOUNT_ETH);
 
   console.log(`[fund] mode=${DRY_RUN ? "dry-run" : "live"} sepolia inbox=${INBOX_ADDRESS}`);
   console.log(
