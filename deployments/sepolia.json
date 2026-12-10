@@ -1,0 +1,7 @@
+{
+  "contract_address": "0x0AAaa955aE9B3A5396e6F70f8bc8ab75E2b92969",
+  "deploy_tx": "0x48379d9779a95baf520b9a9ba7923d7e81957f177505d13874b529d14865ddc3",
+  "block": 12309901,
+  "compiler_version": "0.8.24",
+  "commit_hash": "a81893b3b7c30318de485925dcf633148d5b6f66"
+}

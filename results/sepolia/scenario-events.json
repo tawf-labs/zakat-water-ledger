@@ -1,0 +1,13 @@
+{
+  "source": "DATA_MASTER lewat data/manifest.csv dan data/records",
+  "evidenceHash": "SHA-256 arsip asli pada JSON, bukan bukti lapangan rekaan",
+  "bmkgStatus": "0 = unknown, tidak ada di korpus",
+  "selection": {
+    "S1": "E001: event pertama di manifest, status WaterDelivered, attestasi oleh verifier sehingga tanpa flag",
+    "S2": "E002: event WaterDelivered pertama setelah S1, tidak di-attest agar NO_FIELD_EVIDENCE muncul",
+    "S3": "E004: event berbeda dari S1 agar docHash S1 dapat dipakai ulang dan memicu DocumentAlreadyUsed",
+    "S4": "E009: event dengan jumlah_penerima_tertulis berangka nyata yang diubah pada salinan JSON untuk S4a",
+    "timing": "E018,E019,E021,E023,E025,E026,E028,E030,E031,E032",
+    "roles": "E005,E006"
+  }
+}
