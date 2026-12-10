@@ -83,7 +83,7 @@ Hasil lokal ditulis ke `results/hardhat/scenarios.csv`, `gas-timing.csv`, `role-
 Isi `.env` dari `.env.example` dengan `SEPOLIA_RPC_URL`, tiga private key testnet, dan `ETHERSCAN_API_KEY`. Jangan pernah memakai kunci mainnet.
 
 ```bash
-npx hardhat run --no-compile scripts/balances.ts   # alamat dan saldo saja
+ZWL_SEPOLIA_ONLY=true npx hardhat run --no-compile scripts/balances.ts   # alamat dan saldo saja
 npx hardhat run scripts/deploy.ts --network sepolia
 npx hardhat verify --network sepolia <alamat>
 npx hardhat run scripts/seed.ts --network sepolia
