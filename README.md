@@ -1,5 +1,7 @@
 # Zakat Water Ledger
 
+[![CI](https://github.com/tawf-labs/zakat-water-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/tawf-labs/zakat-water-ledger/actions/workflows/ci.yml)
+
 Prototipe untuk RQ3 paper *Does Green Zakat Reach the Driest Districts?*: bukti bahwa catatan dua lapis, on-chain dan off-chain, dapat mendeteksi pelanggaran integritas pada laporan publik BAZNAS. Tanpa UI, tanpa mainnet, tanpa data pribadi mustahik.
 
 ## Struktur
@@ -19,13 +21,16 @@ results/gas-timing.csv           median dan rentang 10 ulangan per fungsi
 deployments/<network>.json       alamat, tx deploy, blok, compiler, commit
 ```
 
-## Urutan perintah
+## Reproduksi
+
+CI berjalan pada `pull_request` dan `push` ke `main` memakai runner `self-hosted, tawf-light`. Node diambil dari `.nvmrc`. Jalankan langkah yang sama sebelum membuka PR.
 
 ```bash
-npm install
-npx hardhat compile
+npm ci
+npm run lint                                       # solhint pada contracts, Prettier pada scripts dan test
+npx hardhat compile --force                        # gagal bila ada warning
 npx hardhat test                                   # hardhat-gas-reporter aktif
-npx tsc --noEmit                                   # opsional: cek tipe TypeScript
+npx tsc --noEmit                                   # cek tipe TypeScript
 
 # Fase 1 (dry run lokal, tanpa kunci, tanpa Sepolia):
 npx hardhat run scripts/run-scenarios.ts --network hardhat
@@ -78,6 +83,10 @@ Lihat `~/.cache/tawf-lead/zwl.md` untuk ringkasan keputusan. Ringkasnya:
 
 Waktu konfirmasi diukur dari sebelum pengiriman transaksi sampai receipt dengan 1 konfirmasi. Median dan rentang dihitung dari 10 ulangan per fungsi. Di Jaringan lokal `etherscan_url` dikosongkan.
 
+## Pertanyaan riset terbuka
+
+Pertanyaan untuk penulis paper tercatat di [issue #1](https://github.com/tawf-labs/zakat-water-ledger/issues/1). Tambahkan komentar di sana bila ada keputusan baru. Gunakan template `research-question.md` untuk pertanyaan baru.
+
 ## Lisensi
 
-MIT.
+MIT. Lihat `LICENSE` (MIT, Tawf Labs).

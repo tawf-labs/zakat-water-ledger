@@ -43,8 +43,12 @@ describe("ZakatWaterLedger", () => {
   describe("F1: peran", () => {
     it("admin memberi REPORTER_ROLE dan VERIFIER_ROLE", async () => {
       const { contract, reporter, verifier } = await deploy();
-      expect(await contract.hasRole(await contract.REPORTER_ROLE(), reporter.address)).to.equal(true);
-      expect(await contract.hasRole(await contract.VERIFIER_ROLE(), verifier.address)).to.equal(true);
+      expect(await contract.hasRole(await contract.REPORTER_ROLE(), reporter.address)).to.equal(
+        true,
+      );
+      expect(await contract.hasRole(await contract.VERIFIER_ROLE(), verifier.address)).to.equal(
+        true,
+      );
     });
 
     it("non-admin tidak bisa memberi peran", async () => {
@@ -114,8 +118,9 @@ describe("ZakatWaterLedger", () => {
       await (
         await contract.connect(reporter).submitRecord(id(FIXTURE.a), 3501, 1, 0, 0, FIXTURE.docA)
       ).wait();
-      await expect(contract.connect(verifier).attest(id(FIXTURE.a), 1, ethers.ZeroHash))
-        .to.be.revertedWithCustomError(contract, "EmptyEvidence");
+      await expect(
+        contract.connect(verifier).attest(id(FIXTURE.a), 1, ethers.ZeroHash),
+      ).to.be.revertedWithCustomError(contract, "EmptyEvidence");
     });
 
     it("menolak verifier yang sama dengan reporter versi itu (SelfAttestation)", async () => {
@@ -124,8 +129,9 @@ describe("ZakatWaterLedger", () => {
       await (
         await contract.connect(reporter).submitRecord(id(FIXTURE.a), 3501, 1, 0, 0, FIXTURE.docA)
       ).wait();
-      await expect(contract.connect(reporter).attest(id(FIXTURE.a), 1, FIXTURE.evidence))
-        .to.be.revertedWithCustomError(contract, "SelfAttestation");
+      await expect(
+        contract.connect(reporter).attest(id(FIXTURE.a), 1, FIXTURE.evidence),
+      ).to.be.revertedWithCustomError(contract, "SelfAttestation");
     });
 
     it("verifier berbeda menyimpan bukti dan menghapus NO_FIELD_EVIDENCE pada versi itu", async () => {
@@ -149,12 +155,14 @@ describe("ZakatWaterLedger", () => {
         await contract.connect(reporter).submitRecord(id(FIXTURE.a), 3501, 2, 0, 3, FIXTURE.docA)
       ).wait();
       await (
-        await contract.connect(reporter).amendRecord(id(FIXTURE.a), h("TEST-DOC-A-V2"), 3, "amandemen")
+        await contract
+          .connect(reporter)
+          .amendRecord(id(FIXTURE.a), h("TEST-DOC-A-V2"), 3, "amandemen")
       ).wait();
-      await (
-        await contract.connect(verifier).attest(id(FIXTURE.a), 1, FIXTURE.evidenceB)
-      ).wait();
-      expect((await contract.getVersion(id(FIXTURE.a), 1)).evidenceHash).to.equal(FIXTURE.evidenceB);
+      await (await contract.connect(verifier).attest(id(FIXTURE.a), 1, FIXTURE.evidenceB)).wait();
+      expect((await contract.getVersion(id(FIXTURE.a), 1)).evidenceHash).to.equal(
+        FIXTURE.evidenceB,
+      );
       expect((await contract.getVersion(id(FIXTURE.a), 2)).evidenceHash).to.equal(ethers.ZeroHash);
     });
   });
@@ -166,7 +174,9 @@ describe("ZakatWaterLedger", () => {
         await contract.connect(reporter).submitRecord(id(FIXTURE.a), 3501, 2, 0, 0, FIXTURE.docA)
       ).wait();
       await (
-        await contract.connect(reporter).amendRecord(id(FIXTURE.a), FIXTURE.docAmended, 3, "koreksi angka")
+        await contract
+          .connect(reporter)
+          .amendRecord(id(FIXTURE.a), FIXTURE.docAmended, 3, "koreksi angka")
       ).wait();
       expect(await contract.versionCount(id(FIXTURE.a))).to.equal(2);
       expect((await contract.getVersion(id(FIXTURE.a), 1)).docHash).to.equal(FIXTURE.docA);
@@ -187,7 +197,9 @@ describe("ZakatWaterLedger", () => {
       ).wait();
       await (await contract.connect(verifier).attest(id(FIXTURE.a), 1, FIXTURE.evidence)).wait();
       await expect(
-        contract.connect(reporter).amendRecord(id(FIXTURE.a), FIXTURE.docAmended, 0, "after attest"),
+        contract
+          .connect(reporter)
+          .amendRecord(id(FIXTURE.a), FIXTURE.docAmended, 0, "after attest"),
       )
         .to.emit(contract, "RecordAmended")
         .withArgs(id(FIXTURE.a), 2, reporter.address);
@@ -204,7 +216,9 @@ describe("ZakatWaterLedger", () => {
         await contract.connect(reporter).submitRecord(id(FIXTURE.b), 3502, 1, 0, 0, FIXTURE.docB)
       ).wait();
       await expect(
-        contract.connect(reporter).amendRecord(id(FIXTURE.a), FIXTURE.docB, 0, "pakai docHash event lain"),
+        contract
+          .connect(reporter)
+          .amendRecord(id(FIXTURE.a), FIXTURE.docB, 0, "pakai docHash event lain"),
       )
         .to.be.revertedWithCustomError(contract, "DocumentAlreadyUsed")
         .withArgs(id(FIXTURE.b));
@@ -212,9 +226,7 @@ describe("ZakatWaterLedger", () => {
 
     it("menolak event yang tidak dikenal", async () => {
       const { contract, reporter } = await deploy();
-      await expect(
-        contract.connect(reporter).amendRecord(id(FIXTURE.a), FIXTURE.docA, 0, "alasan"),
-      )
+      await expect(contract.connect(reporter).amendRecord(id(FIXTURE.a), FIXTURE.docA, 0, "alasan"))
         .to.be.revertedWithCustomError(contract, "UnknownEvent")
         .withArgs(id(FIXTURE.a));
     });
@@ -253,7 +265,9 @@ describe("ZakatWaterLedger", () => {
       ).wait();
       await (await contract.connect(verifier).attest(id(FIXTURE.a), 1, FIXTURE.evidence)).wait();
       await (
-        await contract.connect(reporter).amendRecord(id(FIXTURE.a), FIXTURE.docAmended, 2, "flag dua")
+        await contract
+          .connect(reporter)
+          .amendRecord(id(FIXTURE.a), FIXTURE.docAmended, 2, "flag dua")
       ).wait();
       expect(await contract.flagsOf(id(FIXTURE.a))).to.equal(3);
     });
@@ -325,9 +339,11 @@ describe("ZakatWaterLedger", () => {
       ).wait();
       await (await contract.connect(verifier).attest(id(FIXTURE.d), 1, FIXTURE.evidence)).wait();
       await (
-        await contract.connect(reporter).amendRecord(id(FIXTURE.d), FIXTURE.docAmended, 3, "koreksi")
+        await contract
+          .connect(reporter)
+          .amendRecord(id(FIXTURE.d), FIXTURE.docAmended, 3, "koreksi")
       ).wait();
-      expect((await contract.flagsOf(id(FIXTURE.d)) & 2n) === 2n).to.equal(true);
+      expect(((await contract.flagsOf(id(FIXTURE.d))) & 2n) === 2n).to.equal(true);
       expect((await contract.getVersion(id(FIXTURE.d), 1)).docHash).to.equal(FIXTURE.docD);
       expect((await contract.getVersion(id(FIXTURE.d), 2)).docHash).to.equal(FIXTURE.docAmended);
       expect(await contract.versionCount(id(FIXTURE.d))).to.equal(2);
@@ -341,8 +357,9 @@ describe("ZakatWaterLedger", () => {
       await (
         await contract.connect(reporter).submitRecord(id(FIXTURE.a), 3501, 1, 0, 0, FIXTURE.docA)
       ).wait();
-      await expect(contract.connect(reporter).attest(id(FIXTURE.a), 1, FIXTURE.evidence))
-        .to.be.revertedWithCustomError(contract, "SelfAttestation");
+      await expect(
+        contract.connect(reporter).attest(id(FIXTURE.a), 1, FIXTURE.evidence),
+      ).to.be.revertedWithCustomError(contract, "SelfAttestation");
       await expect(contract.connect(outsider).attest(id(FIXTURE.a), 1, FIXTURE.evidence)).to.be
         .reverted;
     });

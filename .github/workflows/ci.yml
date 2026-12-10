@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, compile, typecheck, test, scenarios
+    runs-on: [self-hosted, tawf-light]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint contracts and TypeScript
+        run: npm run lint
+
+      - name: Compile contracts, fail on warnings
+        run: |
+          set -o pipefail
+          npx hardhat compile --force 2>&1 | tee hardhat-compile.log
+          if grep -q "Warning:" hardhat-compile.log; then
+            echo "::error::Solidity compiler emitted warnings"
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npx hardhat test
+
+      - name: Local scenario dry run
+        run: npx hardhat run scripts/run-scenarios.ts --network hardhat

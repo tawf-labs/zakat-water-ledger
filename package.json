@@ -11,7 +11,11 @@
     "deploy": "hardhat run scripts/deploy.ts",
     "seed": "hardhat run scripts/seed.ts",
     "scenarios": "hardhat run scripts/run-scenarios.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "npm run lint:sol && npm run lint:ts",
+    "lint:sol": "solhint 'contracts/**/*.sol' --max-warnings 0",
+    "lint:ts": "prettier --check 'scripts/**/*.ts' 'test/**/*.ts' 'hardhat.config.ts'",
+    "format:ts": "prettier --write 'scripts/**/*.ts' 'test/**/*.ts' 'hardhat.config.ts'"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "5.0.0",
@@ -24,6 +28,8 @@
     "ethers": "^6.13.0",
     "hardhat": "^2.30.0",
     "hardhat-gas-reporter": "^1.0.10",
+    "prettier": "^3.10.2",
+    "solhint": "^6.2.5",
     "ts-node": "^10.9.2",
     "typescript": "^5.7.2"
   }
