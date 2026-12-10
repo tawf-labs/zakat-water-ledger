@@ -99,7 +99,7 @@ describe("prepare-data", () => {
           "ETEST1",
           "Kabupaten Contoh",
           "NEWS002",
-          "Pembuatan sumur bor",
+          "sumur",
           "https://example.test/b",
           '"1.000,5 liter"',
         ),
@@ -107,7 +107,7 @@ describe("prepare-data", () => {
           "ETEST1",
           "Kabupaten Contoh",
           "NEWS001",
-          "Dropping air bersih",
+          "dropping air",
           "https://example.test/a",
         ),
       ],
@@ -137,7 +137,7 @@ describe("prepare-data", () => {
     expect(first.url).to.equal("https://example.test/a");
     expect(first.kecamatan).to.equal("Kecamatan Contoh");
     expect(first.desa).to.equal("Desa Contoh");
-    expect(first.jenis_bantuan).to.equal("Dropping air bersih");
+    expect(first.jenis_bantuan).to.equal("dropping air");
     expect(first.volume_air_tertulis).to.equal("1000 liter");
     expect(first.jumlah_penerima_tertulis).to.equal("12");
     expect(first.nilai_dana_tertulis).to.equal("5000000");
@@ -156,23 +156,17 @@ describe("prepare-data", () => {
     );
   });
 
-  it("mengambil activityStatus paling maju di antara baris satu event", () => {
+  it("memetakan kelima nilai jenis_bantuan dan menolak nilai lain", () => {
     const paths = fixturePaths();
     writeFixture(
       paths,
       [
-        corpusRow(
-          "ETEST1",
-          "Kabupaten Contoh",
-          "NEWS001",
-          "Rencana kegiatan",
-          "https://example.test/a",
-        ),
+        corpusRow("ETEST1", "Kabupaten Contoh", "NEWS001", "perpipaan", "https://example.test/a"),
         corpusRow(
           "ETEST1",
           "Kabupaten Contoh",
           "NEWS002",
-          "Pembangunan tandon",
+          "tandon (toren penampungan air)",
           "https://example.test/b",
         ),
       ],
@@ -181,10 +175,14 @@ describe("prepare-data", () => {
 
     expect(prepareData(paths)).to.equal(1);
     const record = JSON.parse(fs.readFileSync(path.join(paths.recordsDir, "ETEST1.json"), "utf8"));
-    expect(record.activityStatus).to.equal(2); // FacilityInstalled mengalahkan Planned
-    expect(activityStatusOf("Dropping air")).to.equal(3);
-    expect(activityStatusOf("Pembuatan sumur")).to.equal(2);
-    expect(activityStatusOf("Rencana kegiatan")).to.equal(0);
+    expect(record.activityStatus).to.equal(2);
+    expect(activityStatusOf("dropping air")).to.equal(3);
+    expect(activityStatusOf("sumur")).to.equal(2);
+    expect(activityStatusOf("perpipaan")).to.equal(2);
+    expect(activityStatusOf("tandon")).to.equal(2);
+    expect(activityStatusOf("tandon (toren penampungan air)")).to.equal(2);
+    expect(() => activityStatusOf("Rencana kegiatan")).to.throw("tidak dikenal");
+    expect(mostAdvancedStatus([2, 3])).to.equal(3);
     expect(mostAdvancedStatus([0, 1])).to.equal(1); // FundsTransferred
     expect(mostAdvancedStatus([1, 2])).to.equal(2);
     expect(mostAdvancedStatus([0, 1, 2, 3])).to.equal(3);
@@ -199,10 +197,10 @@ describe("prepare-data", () => {
           "ETEST1",
           "Kabupaten Contoh",
           "NEWS001",
-          "Dropping air",
+          "dropping air",
           "https://example.test/a",
         ),
-        corpusRow("ETEST1", "Kabupaten Lain", "NEWS002", "Dropping air", "https://example.test/b"),
+        corpusRow("ETEST1", "Kabupaten Lain", "NEWS002", "dropping air", "https://example.test/b"),
       ],
       { NEWS001: "isi arsip satu", NEWS002: "isi arsip dua" },
     );

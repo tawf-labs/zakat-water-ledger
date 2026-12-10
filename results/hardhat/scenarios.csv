@@ -1,5 +1,5 @@
 scenario,type,event_id,expected,observed,pass,tx_hash,gas_used,confirm_seconds,etherscan_url
-S1,attested,TEST001,"diterima, menunggu verifikasi fisik, tanpa flag","flags=0, attester=0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",true,0x9017c4d4e7301008f7a3e26341c629e8c821a196bbaebf2a39c09b783295d200,313442,0.002257,
-S2,flag,TEST002,flag NO_FIELD_EVIDENCE (1),flags=1,true,0x5a4e59dbe297171494fc336e7c3c7a615aa9073b58ad0c093cb75b64bd9cd19d,235336,0.000898,
-S3,rejection,TEST003,revert DocumentAlreadyUsed,revert DocumentAlreadyUsed(TEST001),true,,0,0.000000,
-S4,integrity (S4a + S4b),TEST004,verifyDocument false setelah edit off-chain; AMENDED_AFTER_ATTESTATION; versi 1 tetap terbaca,"before=true, after=false, flags=3, versi1.docHash=0x4164cd4151...",true,0x89183576b0e92fcb8ed9a224ebfb5343b444a8b5a7eae69a81dc090551e142c1,431092,0.002043,
+S1,attested,E001,"diterima, menunggu verifikasi fisik, tanpa flag","flags=0, attester=0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC, evidenceHash dari SHA-256 arsip E001",true,0x30cd1d4c6dfff70a3d65f7f36df19e7cd0a41dddface1fc4a8051f21ecd26966,313370,0.002532,
+S2,flag,E002,flag NO_FIELD_EVIDENCE (1),"status=WaterDelivered, flags=1",true,0x62dffe5943e495bf7af72c004da5a75903fce992fc4fe815798d2392c4de0216,235300,0.000932,
+S3,rejection (on chain trace),E004,revert DocumentAlreadyUsed dari docHash event S1,"VM Exception while processing transaction: reverted with custom error 'DocumentAlreadyUsed(""0x4530303100000000000000000000000000000000000000000000000000000000"")', status=revert, gasUsed=29867",true,0x1a3975077069ade99d1b5d28b34d54d3a3ae935f358a7a6f600e43f0478e12d5,29867,0.001121,
+S4,integrity (S4a + S4b),E009,verifyDocument false setelah edit angka nyata; AMENDED_AFTER_ATTESTATION; versi 1 tetap terbaca,"E009: 93 menjadi 94 pada salinan JSON, before=true, after=false, flags=3, versi1.docHash=0xa3ac1ed905",true,0xe213f239ff32f44faef8551be8c87976ec733b930d258f5d64c25b38a1f0e56c,475583,0.001928,
