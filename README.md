@@ -23,7 +23,7 @@ deployments/<network>.json       alamat, tx deploy, blok, compiler, commit
 
 ## Reproduksi
 
-CI berjalan pada `pull_request` dan `push` ke `main` memakai runner `self-hosted, tawf-light`. Node diambil dari `.nvmrc`. Jalankan langkah yang sama sebelum membuka PR.
+CI berjalan pada `pull_request` dan `push` ke `main` memakai runner `ubuntu-24.04`. Node diambil dari `.nvmrc`. Jalankan langkah yang sama sebelum membuka PR.
 
 ```bash
 npm ci
