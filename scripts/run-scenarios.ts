@@ -4,20 +4,20 @@
  * Menjalankan S1-S4 dan pengukuran gas/waktu. Selalu men-deploy kontrak baru.
  * Jalankan lokal: npx hardhat run scripts/run-scenarios.ts --network hardhat
  * Jalankan paper: npx hardhat run scripts/run-scenarios.ts --network sepolia
+ *                 npx hardhat run scripts/run-scenarios.ts --network arbitrumSepolia
+ * Hasil ditulis ke results/<network>/scenarios.csv dan results/<network>/gas-timing.csv.
  *
  * Fase 1 memakai fixture TEST001..TEST004 yang jelas-jelas palsu. Untuk paper,
  * ganti EMPAT_ID di bawah dengan eventId nyata dari data/manifest.csv setelah data tiba.
  */
 import fs from "node:fs";
-import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { ethers, network } from "hardhat";
 import type { ContractTransactionResponse } from "ethers";
 import { encodeBytes32String, keccak256, toUtf8Bytes } from "ethers";
 import type { ZakatWaterLedger__factory } from "../typechain-types";
+import { explorerTxUrl, resultPath } from "./networks";
 
-const ROOT = path.resolve(__dirname, "..");
-const RESULTS = path.join(ROOT, "results");
 const REPETITIONS = 10;
 
 const id = (value: string): string => encodeBytes32String(value);
@@ -75,12 +75,6 @@ async function send(transaction: Promise<ContractTransactionResponse>): Promise<
   };
 }
 
-function explorer(transactionHash: string): string {
-  return network.name === "sepolia" && transactionHash.length > 0
-    ? `https://sepolia.etherscan.io/tx/${transactionHash}`
-    : "";
-}
-
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
@@ -98,11 +92,10 @@ function writeCsv(
   rows: Array<Array<string | number | boolean>>,
 ): void {
   const lines = [header.join(","), ...rows.map((row) => row.map(csvCell).join(","))];
-  fs.writeFileSync(path.join(RESULTS, filename), `${lines.join("\n")}\n`, "utf8");
+  fs.writeFileSync(resultPath(network.name, filename), `${lines.join("\n")}\n`, "utf8");
 }
 
 async function main(): Promise<void> {
-  fs.mkdirSync(RESULTS, { recursive: true });
   const signers = await ethers.getSigners();
   if (signers.length < 3) {
     throw new Error("run-scenarios membutuhkan tiga signer: admin, reporter, verifier");
@@ -116,7 +109,9 @@ async function main(): Promise<void> {
   await contract.waitForDeployment();
   const address = await contract.getAddress();
   console.log(
-    `[scenarios] network=${network.name} kontrak=${address} mode=${PAPER_MODE ? "paper" : "fixture"}`,
+    `[scenarios] network=${network.name} kontrak=${address} mode=${
+      PAPER_MODE ? "paper" : "fixture"
+    }`,
   );
 
   await (await contract.grantReporter(reporter.address)).wait();
@@ -142,7 +137,7 @@ async function main(): Promise<void> {
     tx_hash: s1Attest.transactionHash,
     gas_used: Number(s1Submit.gasUsed + s1Attest.gasUsed),
     confirm_seconds: s1Submit.seconds + s1Attest.seconds,
-    etherscan_url: explorer(s1Attest.transactionHash),
+    etherscan_url: explorerTxUrl(network.name, s1Attest.transactionHash),
   });
 
   // S2: WaterDelivered tanpa attest -> NO_FIELD_EVIDENCE.
@@ -161,7 +156,7 @@ async function main(): Promise<void> {
     tx_hash: s2Submit.transactionHash,
     gas_used: Number(s2Submit.gasUsed),
     confirm_seconds: s2Submit.seconds,
-    etherscan_url: explorer(s2Submit.transactionHash),
+    etherscan_url: explorerTxUrl(network.name, s2Submit.transactionHash),
   });
 
   // S3: event kedua memakai docHash event pertama -> ditolak tanpa mengirim tx yang gagal.
@@ -215,7 +210,7 @@ async function main(): Promise<void> {
     tx_hash: s4Amend.transactionHash,
     gas_used: Number(s4Submit.gasUsed + s4Amend.gasUsed),
     confirm_seconds: s4Submit.seconds + s4Amend.seconds,
-    etherscan_url: explorer(s4Amend.transactionHash),
+    etherscan_url: explorerTxUrl(network.name, s4Amend.transactionHash),
   });
 
   writeCsv(
@@ -317,7 +312,10 @@ async function main(): Promise<void> {
     ]),
   );
 
-  console.log("[scenarios] hasil tersimpan di results/scenarios.csv dan results/gas-timing.csv");
+  console.log(
+    `[scenarios] hasil tersimpan di results/${network.name}/scenarios.csv dan ` +
+      `results/${network.name}/gas-timing.csv`,
+  );
   for (const row of scenarios) {
     console.log(`[scenarios] ${row.scenario} pass=${row.pass} gas=${row.gas_used}`);
   }

@@ -25,14 +25,29 @@ const config: HardhatUserConfig = {
       chainId: 31337,
     },
     sepolia: {
+      chainId: 11155111,
       url: process.env.SEPOLIA_RPC_URL || "https://rpc.sepolia.org",
+      accounts: envPrivateKeys(),
+    },
+    arbitrumSepolia: {
+      chainId: 421614,
+      url: process.env.ARBITRUM_SEPOLIA_RPC_URL || "https://sepolia-rollup.arbitrum.io/rpc",
       accounts: envPrivateKeys(),
     },
   },
   etherscan: {
-    apiKey: {
-      sepolia: process.env.ETHERSCAN_API_KEY || "",
-    },
+    // Single Etherscan v2 key, shared by Sepolia and Arbiscan Sepolia.
+    apiKey: process.env.ETHERSCAN_API_KEY || "",
+    customChains: [
+      {
+        network: "arbitrumSepolia",
+        chainId: 421614,
+        urls: {
+          apiURL: "https://api.etherscan.io/v2/api",
+          browserURL: "https://sepolia.arbiscan.io",
+        },
+      },
+    ],
   },
   gasReporter: {
     enabled: process.env.REPORT_GAS !== "false",
