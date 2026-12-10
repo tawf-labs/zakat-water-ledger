@@ -80,17 +80,25 @@ Hasil lokal ditulis ke `results/hardhat/scenarios.csv`, `gas-timing.csv`, `role-
 
 ### 4. Ethereum Sepolia
 
-Isi `.env` dari `.env.example` dengan `SEPOLIA_RPC_URL`, tiga private key testnet, dan `ETHERSCAN_API_KEY`. Jangan pernah memakai kunci mainnet.
+Isi `.env` dari `.env.example` dengan `SEPOLIA_RPC_URL`, tiga private key testnet, dan `ETHERSCAN_API_KEY`. Jangan pernah memakai kunci mainnet. Endpoint RPC di `.env` tidak terjangkau saat pengukuran, jadi pakai override publik berikut.
 
 ```bash
+export SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
 ZWL_SEPOLIA_ONLY=true npx hardhat run --no-compile scripts/balances.ts   # alamat dan saldo saja
+npx hardhat compile --force
 npx hardhat run scripts/deploy.ts --network sepolia
 npx hardhat verify --network sepolia <alamat>
 npx hardhat run scripts/seed.ts --network sepolia
 npx hardhat run scripts/run-scenarios.ts --network sepolia
+npx hardhat verify --network sepolia <alamat kontrak skenario>
 ```
 
-Hasil paper ada di `results/sepolia/scenarios.csv` dan `results/sepolia/gas-timing.csv`. Deploy menyimpan `deployments/sepolia.json` berisi `contract_address`, `deploy_tx`, `block`, `compiler_version`, dan `commit_hash`. `seed.ts` mengirim 20 kejadian pertama dari manifest. `run-scenarios.ts` selalu men-deploy kontrak baru agar S1-S4 mulai dari keadaan bersih.
+Verifikasi memakai Etherscan API v2 lewat plugin `hardhat-verify` dengan satu `ETHERSCAN_API_KEY` dan chainId 11155111. Compile dengan `--force` perlu dilakukan sebelum verifikasi agar artifact tersedia di worktree baru. Kedua kontrak sudah terverifikasi.
+
+- Kontrak hasil `deploy.ts`: https://sepolia.etherscan.io/address/0x0AAaa955aE9B3A5396e6F70f8bc8ab75E2b92969#code
+- Kontrak hasil `run-scenarios.ts`: https://sepolia.etherscan.io/address/0x39a3255ce0C6bf255c85c1583e2e418c7387e46C#code
+
+Hasil paper ada di `results/sepolia/scenarios.csv` dan `results/sepolia/gas-timing.csv`. Deploy menyimpan `deployments/sepolia.json` berisi `contract_address`, `deploy_tx`, `block`, `compiler_version`, `commit_hash`, `verified`, `verified_url`, dan `scenario_contract` yang memuat alamat serta tautan verifikasi kontrak skenario. `seed.ts` mengirim 20 kejadian pertama dari manifest. `run-scenarios.ts` selalu men-deploy kontrak baru agar S1-S4 mulai dari keadaan bersih.
 
 `balances.ts` menampilkan saldo Sepolia dan Arbitrum Sepolia untuk kenyamanan dompet, tetapi Arbitrum Sepolia bukan bagian dari tabel paper.
 

@@ -3,5 +3,12 @@
   "deploy_tx": "0x48379d9779a95baf520b9a9ba7923d7e81957f177505d13874b529d14865ddc3",
   "block": 12309901,
   "compiler_version": "0.8.24",
-  "commit_hash": "a81893b3b7c30318de485925dcf633148d5b6f66"
+  "commit_hash": "a81893b3b7c30318de485925dcf633148d5b6f66",
+  "verified": true,
+  "verified_url": "https://sepolia.etherscan.io/address/0x0AAaa955aE9B3A5396e6F70f8bc8ab75E2b92969#code",
+  "scenario_contract": {
+    "contract_address": "0x39a3255ce0C6bf255c85c1583e2e418c7387e46C",
+    "verified": true,
+    "verified_url": "https://sepolia.etherscan.io/address/0x39a3255ce0C6bf255c85c1583e2e418c7387e46C#code"
+  }
 }
