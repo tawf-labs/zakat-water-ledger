@@ -1,7 +1,7 @@
 /**
  * seed.ts: memberi peran dan mengirim 20 kejadian pertama dari data/manifest.csv
  * ke kontrak yang sudah di-deploy (deployments/<network>.json).
- * Dipakai untuk Sepolia. Tidak mencetak kunci.
+ * Dipakai untuk sepolia maupun arbitrumSepolia. Tidak mencetak kunci.
  */
 import { ethers, network } from "hardhat";
 import fs from "node:fs";
