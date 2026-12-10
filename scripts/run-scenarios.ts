@@ -19,7 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { ethers, network } from "hardhat";
-import type { ContractTransactionResponse, TransactionReceipt } from "ethers";
+import type { ContractTransactionResponse, Interface, TransactionReceipt } from "ethers";
 import { encodeBytes32String, keccak256, toUtf8Bytes, Wallet } from "ethers";
 import type { ZakatWaterLedger__factory } from "../typechain-types";
 import { canonicalize, parseCsv, toObjects } from "./prepare-data";
@@ -289,13 +289,40 @@ async function send(transaction: Promise<ContractTransactionResponse>): Promise<
   };
 }
 
-async function revertReason(call: () => Promise<unknown>): Promise<string> {
+async function revertReason(call: () => Promise<unknown>, iface: Interface): Promise<string> {
   try {
     await call();
     return "tidak ada revert";
   } catch (error) {
+    // RPC publik sering hanya memberi "execution reverted". Data error tetap
+    // membawa selector custom error, jadi decode dengan ABI kontrak.
+    const data = (error as { data?: string }).data;
+    if (typeof data === "string" && data.startsWith("0x")) {
+      try {
+        const parsed = iface.parseError(data);
+        if (parsed !== null) {
+          return `${parsed.name}(${parsed.args.map(String).join(", ")})`;
+        }
+      } catch {
+        // Biarkan pesan asli dipakai bila decode gagal.
+      }
+    }
     return errorMessage(error);
   }
+}
+
+/** RPC publik bisa memberi state lama sesaat setelah transaksi masuk. */
+async function viewUntil<T>(
+  call: () => Promise<T>,
+  matches: (value: T) => boolean,
+  attempts = 8,
+): Promise<T> {
+  let value = await call();
+  for (let index = 0; index < attempts && !matches(value); index += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    value = await call();
+  }
+  return value;
 }
 
 function median(values: number[]): number {
@@ -399,8 +426,9 @@ async function main(): Promise<void> {
 
   // S3: cari alasan dengan staticCall, lalu kirim transaksi nyata dengan gasLimit manual.
   const s3Args = submitArgs(s3, s1.docHash);
-  const s3Reason = await revertReason(() =>
-    contract.connect(reporter).submitRecord.staticCall(...s3Args),
+  const s3Reason = await revertReason(
+    () => contract.connect(reporter).submitRecord.staticCall(...s3Args),
+    contract.interface,
   );
   const s3Tx = await send(
     contract.connect(reporter).submitRecord(...s3Args, { gasLimit: REVERT_GAS_LIMIT }),
@@ -423,8 +451,14 @@ async function main(): Promise<void> {
   const s4Submit = await send(
     contract.connect(reporter).submitRecord(...submitArgs(s4, s4.docHash)),
   );
-  const beforeEdit = await contract.verifyDocument(id(s4.eventId), s4.docHash);
-  const afterEdit = await contract.verifyDocument(id(s4.eventId), edited.hash);
+  const beforeEdit = await viewUntil(
+    () => contract.verifyDocument(id(s4.eventId), s4.docHash),
+    (value) => value === true,
+  );
+  const afterEdit = await viewUntil(
+    () => contract.verifyDocument(id(s4.eventId), edited.hash),
+    (value) => value === false,
+  );
   await send(contract.connect(verifier).attest(id(s4.eventId), 1, s4.evidenceHash));
   const s4Amend = await send(
     contract
@@ -509,16 +543,22 @@ async function main(): Promise<void> {
   const selfSubmit = await send(
     contract.connect(reporter).submitRecord(...submitArgs(selfRow, selfRow.docHash)),
   );
-  const selfReason = await revertReason(() =>
-    contract.connect(reporter).attest.staticCall(id(selfRow.eventId), 1, selfRow.evidenceHash),
+  const selfReason = await revertReason(
+    () =>
+      contract.connect(reporter).attest.staticCall(id(selfRow.eventId), 1, selfRow.evidenceHash),
+    contract.interface,
   );
   const selfTx = await send(
     contract
       .connect(reporter)
       .attest(id(selfRow.eventId), 1, selfRow.evidenceHash, { gasLimit: REVERT_GAS_LIMIT }),
   );
-  const noRoleReason = await revertReason(() =>
-    contract.connect(verifier).submitRecord.staticCall(...submitArgs(noRoleRow, noRoleRow.docHash)),
+  const noRoleReason = await revertReason(
+    () =>
+      contract
+        .connect(verifier)
+        .submitRecord.staticCall(...submitArgs(noRoleRow, noRoleRow.docHash)),
+    contract.interface,
   );
   const noRoleTx = await send(
     contract
