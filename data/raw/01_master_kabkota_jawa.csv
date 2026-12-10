@@ -1,0 +1,120 @@
+kode_bps,nama_resmi,jenis,provinsi
+3101,Kabupaten Kepulauan Seribu,kabupaten,DKI Jakarta
+3171,Kota Administrasi Jakarta Selatan,kota,DKI Jakarta
+3172,Kota Administrasi Jakarta Timur,kota,DKI Jakarta
+3173,Kota Administrasi Jakarta Pusat,kota,DKI Jakarta
+3174,Kota Administrasi Jakarta Barat,kota,DKI Jakarta
+3175,Kota Administrasi Jakarta Utara,kota,DKI Jakarta
+3201,Kabupaten Bogor,kabupaten,Jawa Barat
+3202,Kabupaten Sukabumi,kabupaten,Jawa Barat
+3203,Kabupaten Cianjur,kabupaten,Jawa Barat
+3204,Kabupaten Bandung,kabupaten,Jawa Barat
+3205,Kabupaten Garut,kabupaten,Jawa Barat
+3206,Kabupaten Tasikmalaya,kabupaten,Jawa Barat
+3207,Kabupaten Ciamis,kabupaten,Jawa Barat
+3208,Kabupaten Kuningan,kabupaten,Jawa Barat
+3209,Kabupaten Cirebon,kabupaten,Jawa Barat
+3210,Kabupaten Majalengka,kabupaten,Jawa Barat
+3211,Kabupaten Sumedang,kabupaten,Jawa Barat
+3212,Kabupaten Indramayu,kabupaten,Jawa Barat
+3213,Kabupaten Subang,kabupaten,Jawa Barat
+3214,Kabupaten Purwakarta,kabupaten,Jawa Barat
+3215,Kabupaten Karawang,kabupaten,Jawa Barat
+3216,Kabupaten Bekasi,kabupaten,Jawa Barat
+3217,Kabupaten Bandung Barat,kabupaten,Jawa Barat
+3218,Kabupaten Pangandaran,kabupaten,Jawa Barat
+3271,Kota Bogor,kota,Jawa Barat
+3272,Kota Sukabumi,kota,Jawa Barat
+3273,Kota Bandung,kota,Jawa Barat
+3274,Kota Cirebon,kota,Jawa Barat
+3275,Kota Bekasi,kota,Jawa Barat
+3276,Kota Depok,kota,Jawa Barat
+3277,Kota Cimahi,kota,Jawa Barat
+3278,Kota Tasikmalaya,kota,Jawa Barat
+3279,Kota Banjar,kota,Jawa Barat
+3301,Kabupaten Cilacap,kabupaten,Jawa Tengah
+3302,Kabupaten Banyumas,kabupaten,Jawa Tengah
+3303,Kabupaten Purbalingga,kabupaten,Jawa Tengah
+3304,Kabupaten Banjarnegara,kabupaten,Jawa Tengah
+3305,Kabupaten Kebumen,kabupaten,Jawa Tengah
+3306,Kabupaten Purworejo,kabupaten,Jawa Tengah
+3307,Kabupaten Wonosobo,kabupaten,Jawa Tengah
+3308,Kabupaten Magelang,kabupaten,Jawa Tengah
+3309,Kabupaten Boyolali,kabupaten,Jawa Tengah
+3310,Kabupaten Klaten,kabupaten,Jawa Tengah
+3311,Kabupaten Sukoharjo,kabupaten,Jawa Tengah
+3312,Kabupaten Wonogiri,kabupaten,Jawa Tengah
+3313,Kabupaten Karanganyar,kabupaten,Jawa Tengah
+3314,Kabupaten Sragen,kabupaten,Jawa Tengah
+3315,Kabupaten Grobogan,kabupaten,Jawa Tengah
+3316,Kabupaten Blora,kabupaten,Jawa Tengah
+3317,Kabupaten Rembang,kabupaten,Jawa Tengah
+3318,Kabupaten Pati,kabupaten,Jawa Tengah
+3319,Kabupaten Kudus,kabupaten,Jawa Tengah
+3320,Kabupaten Jepara,kabupaten,Jawa Tengah
+3321,Kabupaten Demak,kabupaten,Jawa Tengah
+3322,Kabupaten Semarang,kabupaten,Jawa Tengah
+3323,Kabupaten Temanggung,kabupaten,Jawa Tengah
+3324,Kabupaten Kendal,kabupaten,Jawa Tengah
+3325,Kabupaten Batang,kabupaten,Jawa Tengah
+3326,Kabupaten Pekalongan,kabupaten,Jawa Tengah
+3327,Kabupaten Pemalang,kabupaten,Jawa Tengah
+3328,Kabupaten Tegal,kabupaten,Jawa Tengah
+3329,Kabupaten Brebes,kabupaten,Jawa Tengah
+3371,Kota Magelang,kota,Jawa Tengah
+3372,Kota Surakarta,kota,Jawa Tengah
+3373,Kota Salatiga,kota,Jawa Tengah
+3374,Kota Semarang,kota,Jawa Tengah
+3375,Kota Pekalongan,kota,Jawa Tengah
+3376,Kota Tegal,kota,Jawa Tengah
+3401,Kabupaten Kulon Progo,kabupaten,DI Yogyakarta
+3402,Kabupaten Bantul,kabupaten,DI Yogyakarta
+3403,Kabupaten Gunungkidul,kabupaten,DI Yogyakarta
+3404,Kabupaten Sleman,kabupaten,DI Yogyakarta
+3471,Kota Yogyakarta,kota,DI Yogyakarta
+3501,Kabupaten Pacitan,kabupaten,Jawa Timur
+3502,Kabupaten Ponorogo,kabupaten,Jawa Timur
+3503,Kabupaten Trenggalek,kabupaten,Jawa Timur
+3504,Kabupaten Tulungagung,kabupaten,Jawa Timur
+3505,Kabupaten Blitar,kabupaten,Jawa Timur
+3506,Kabupaten Kediri,kabupaten,Jawa Timur
+3507,Kabupaten Malang,kabupaten,Jawa Timur
+3508,Kabupaten Lumajang,kabupaten,Jawa Timur
+3509,Kabupaten Jember,kabupaten,Jawa Timur
+3510,Kabupaten Banyuwangi,kabupaten,Jawa Timur
+3511,Kabupaten Bondowoso,kabupaten,Jawa Timur
+3512,Kabupaten Situbondo,kabupaten,Jawa Timur
+3513,Kabupaten Probolinggo,kabupaten,Jawa Timur
+3514,Kabupaten Pasuruan,kabupaten,Jawa Timur
+3515,Kabupaten Sidoarjo,kabupaten,Jawa Timur
+3516,Kabupaten Mojokerto,kabupaten,Jawa Timur
+3517,Kabupaten Jombang,kabupaten,Jawa Timur
+3518,Kabupaten Nganjuk,kabupaten,Jawa Timur
+3519,Kabupaten Madiun,kabupaten,Jawa Timur
+3520,Kabupaten Magetan,kabupaten,Jawa Timur
+3521,Kabupaten Ngawi,kabupaten,Jawa Timur
+3522,Kabupaten Bojonegoro,kabupaten,Jawa Timur
+3523,Kabupaten Tuban,kabupaten,Jawa Timur
+3524,Kabupaten Lamongan,kabupaten,Jawa Timur
+3525,Kabupaten Gresik,kabupaten,Jawa Timur
+3526,Kabupaten Bangkalan,kabupaten,Jawa Timur
+3527,Kabupaten Sampang,kabupaten,Jawa Timur
+3528,Kabupaten Pamekasan,kabupaten,Jawa Timur
+3529,Kabupaten Sumenep,kabupaten,Jawa Timur
+3571,Kota Kediri,kota,Jawa Timur
+3572,Kota Blitar,kota,Jawa Timur
+3573,Kota Malang,kota,Jawa Timur
+3574,Kota Probolinggo,kota,Jawa Timur
+3575,Kota Pasuruan,kota,Jawa Timur
+3576,Kota Mojokerto,kota,Jawa Timur
+3577,Kota Madiun,kota,Jawa Timur
+3578,Kota Surabaya,kota,Jawa Timur
+3579,Kota Batu,kota,Jawa Timur
+3601,Kabupaten Pandeglang,kabupaten,Banten
+3602,Kabupaten Lebak,kabupaten,Banten
+3603,Kabupaten Tangerang,kabupaten,Banten
+3604,Kabupaten Serang,kabupaten,Banten
+3671,Kota Tangerang,kota,Banten
+3672,Kota Cilegon,kota,Banten
+3673,Kota Serang,kota,Banten
+3674,Kota Tangerang Selatan,kota,Banten

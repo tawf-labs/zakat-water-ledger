@@ -143,11 +143,23 @@ export function hazardClassOf(kelas: string | undefined, eventId: string, code: 
   );
 }
 
+/** Pemetaan eksplisit untuk kelima nilai jenis_bantuan di DATA_MASTER. */
+export const ACTIVITY_STATUS_BY_JENIS: Record<string, number> = {
+  "dropping air": 3, // WaterDelivered
+  sumur: 2, // FacilityInstalled
+  perpipaan: 2, // FacilityInstalled
+  tandon: 2, // FacilityInstalled
+  "tandon (toren penampungan air)": 2, // FacilityInstalled
+};
+
 export function activityStatusOf(jenis: string): number {
-  const text = jenis.toLowerCase();
-  if (text.includes("drop")) return 3; // WaterDelivered
-  if (/sumur|tandon|perpipaan|pipa/.test(text)) return 2; // FacilityInstalled
-  return 0; // Planned, belum ada aturan lain dari peneliti
+  const status = ACTIVITY_STATUS_BY_JENIS[jenis.trim()];
+  if (status === undefined) {
+    throw new Error(
+      `[prepare-data] jenis_bantuan "${jenis}" tidak dikenal, tidak menebak status kegiatan`,
+    );
+  }
+  return status;
 }
 
 /** Status paling maju: Planned < FundsTransferred < FacilityInstalled < WaterDelivered. */

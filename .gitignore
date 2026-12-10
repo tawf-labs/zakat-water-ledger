@@ -9,3 +9,5 @@ deployments/hardhat.json
 deployments/localhost.json
 *.log
 .DS_Store
+data/raw/arsip_teks/
+data/raw/DATA_MASTER_README.md

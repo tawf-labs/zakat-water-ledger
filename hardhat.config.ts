@@ -23,6 +23,10 @@ const config: HardhatUserConfig = {
   networks: {
     hardhat: {
       chainId: 31337,
+      // Hanya untuk run-scenarios. S3 dan uji peran mengirim transaksi yang
+      // sengaja revert agar meninggalkan jejak on chain. Uji unit memakai
+      // pengaturan bawaan sehingga matcher revert tetap bekerja.
+      throwOnTransactionFailures: process.env.ZWL_ALLOW_REVERTS !== "true",
     },
     sepolia: {
       chainId: 11155111,

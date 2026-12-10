@@ -12,6 +12,7 @@ const KEYS = [
   ["reporter", "PRIVATE_KEY_REPORTER"],
   ["verifier", "PRIVATE_KEY_VERIFIER"],
 ] as const;
+const SEPOLIA_ONLY = process.env.ZWL_SEPOLIA_ONLY === "true";
 
 function walletFromEnv(name: string): Wallet {
   const raw = process.env[name];
@@ -24,18 +25,19 @@ function walletFromEnv(name: string): Wallet {
 
 async function main(): Promise<void> {
   const l1 = new ethers.JsonRpcProvider(sepoliaRpcUrl());
-  const l2 = new ethers.JsonRpcProvider(arbSepoliaRpcUrl());
+  const l2 = SEPOLIA_ONLY ? null : new ethers.JsonRpcProvider(arbSepoliaRpcUrl());
 
   for (const [label, name] of KEYS) {
     const wallet = walletFromEnv(name);
     const [l1Balance, l2Balance] = await Promise.all([
       l1.getBalance(wallet.address),
-      l2.getBalance(wallet.address),
+      l2 === null ? Promise.resolve(null) : l2.getBalance(wallet.address),
     ]);
+    const suffix =
+      l2Balance === null ? "" : ` arbitrumSepolia=${ethers.formatEther(l2Balance)} ETH`;
     console.log(
       `[balances] ${label} ${wallet.address} ` +
-        `sepolia=${ethers.formatEther(l1Balance)} ETH ` +
-        `arbitrumSepolia=${ethers.formatEther(l2Balance)} ETH`,
+        `sepolia=${ethers.formatEther(l1Balance)} ETH${suffix}`,
     );
   }
 }

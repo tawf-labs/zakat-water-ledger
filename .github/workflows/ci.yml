@@ -46,5 +46,5 @@ jobs:
       - name: Unit tests
         run: npx hardhat test
 
-      - name: Local scenario dry run
-        run: npx hardhat run scripts/run-scenarios.ts --network hardhat
+      - name: Local scenario run with real data
+        run: ZWL_ALLOW_REVERTS=true npx hardhat run scripts/run-scenarios.ts --network hardhat
