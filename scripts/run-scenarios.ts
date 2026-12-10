@@ -84,6 +84,12 @@ interface ScenarioRow {
   gas_used: number;
   confirm_seconds: number;
   etherscan_url: string;
+  tx_hash_submit?: string;
+  gas_used_submit?: number;
+  tx_hash_attest?: string;
+  gas_used_attest?: number;
+  tx_hash_amend?: string;
+  gas_used_amend?: number;
 }
 
 interface TimingRow {
@@ -108,6 +114,10 @@ interface RoleRow {
   gas_used: number;
   confirm_seconds: number;
   etherscan_url: string;
+  tx_hash_submit?: string;
+  gas_used_submit?: number;
+  tx_hash_revert?: string;
+  gas_used_revert?: number;
 }
 
 function errorMessage(error: unknown): string {
@@ -402,9 +412,13 @@ async function main(): Promise<void> {
     observed: `flags=${s1Flags}, attester=${verifier.address}, evidenceHash dari SHA-256 arsip ${s1.eventId}`,
     pass: s1Flags === 0n,
     tx_hash: s1Attest.transactionHash,
-    gas_used: Number(s1Submit.gasUsed + s1Attest.gasUsed),
-    confirm_seconds: s1Submit.seconds + s1Attest.seconds,
+    gas_used: Number(s1Attest.gasUsed),
+    confirm_seconds: s1Attest.seconds,
     etherscan_url: explorerTxUrl(network.name, s1Attest.transactionHash),
+    tx_hash_submit: s1Submit.transactionHash,
+    gas_used_submit: Number(s1Submit.gasUsed),
+    tx_hash_attest: s1Attest.transactionHash,
+    gas_used_attest: Number(s1Attest.gasUsed),
   });
 
   const s2Submit = await send(
@@ -459,7 +473,9 @@ async function main(): Promise<void> {
     () => contract.verifyDocument(id(s4.eventId), edited.hash),
     (value) => value === false,
   );
-  await send(contract.connect(verifier).attest(id(s4.eventId), 1, s4.evidenceHash));
+  const s4Attest = await send(
+    contract.connect(verifier).attest(id(s4.eventId), 1, s4.evidenceHash),
+  );
   const s4Amend = await send(
     contract
       .connect(reporter)
@@ -489,9 +505,15 @@ async function main(): Promise<void> {
       `versi1.docHash=${(oldVersion.docHash as string).slice(0, 12)}`,
     pass: s4Pass,
     tx_hash: s4Amend.transactionHash,
-    gas_used: Number(s4Submit.gasUsed + s4Amend.gasUsed),
-    confirm_seconds: s4Submit.seconds + s4Amend.seconds,
+    gas_used: Number(s4Amend.gasUsed),
+    confirm_seconds: s4Amend.seconds,
     etherscan_url: explorerTxUrl(network.name, s4Amend.transactionHash),
+    tx_hash_submit: s4Submit.transactionHash,
+    gas_used_submit: Number(s4Submit.gasUsed),
+    tx_hash_attest: s4Attest.transactionHash,
+    gas_used_attest: Number(s4Attest.gasUsed),
+    tx_hash_amend: s4Amend.transactionHash,
+    gas_used_amend: Number(s4Amend.gasUsed),
   });
 
   writeCsv(
@@ -507,6 +529,12 @@ async function main(): Promise<void> {
       "gas_used",
       "confirm_seconds",
       "etherscan_url",
+      "tx_hash_submit",
+      "gas_used_submit",
+      "tx_hash_attest",
+      "gas_used_attest",
+      "tx_hash_amend",
+      "gas_used_amend",
     ],
     scenarios.map((row) => [
       row.scenario,
@@ -519,6 +547,12 @@ async function main(): Promise<void> {
       row.gas_used,
       row.confirm_seconds.toFixed(6),
       row.etherscan_url,
+      row.tx_hash_submit ?? "",
+      row.gas_used_submit ?? "",
+      row.tx_hash_attest ?? "",
+      row.gas_used_attest ?? "",
+      row.tx_hash_amend ?? "",
+      row.gas_used_amend ?? "",
     ]),
   );
 
@@ -574,9 +608,13 @@ async function main(): Promise<void> {
       observed: `${selfReason}, status=${selfTx.reverted ? "revert" : "success"}, gasUsed=${selfTx.gasUsed}`,
       pass: selfReason.includes("SelfAttestation") && selfTx.reverted,
       tx_hash: selfTx.transactionHash,
-      gas_used: Number(selfSubmit.gasUsed + selfTx.gasUsed),
-      confirm_seconds: selfSubmit.seconds + selfTx.seconds,
+      gas_used: Number(selfTx.gasUsed),
+      confirm_seconds: selfTx.seconds,
       etherscan_url: explorerTxUrl(network.name, selfTx.transactionHash),
+      tx_hash_submit: selfSubmit.transactionHash,
+      gas_used_submit: Number(selfSubmit.gasUsed),
+      tx_hash_revert: selfTx.transactionHash,
+      gas_used_revert: Number(selfTx.gasUsed),
     },
     {
       test: "NoReporterRole",
@@ -602,6 +640,10 @@ async function main(): Promise<void> {
       "gas_used",
       "confirm_seconds",
       "etherscan_url",
+      "tx_hash_submit",
+      "gas_used_submit",
+      "tx_hash_revert",
+      "gas_used_revert",
     ],
     roleRowsData.map((row) => [
       row.test,
@@ -613,6 +655,10 @@ async function main(): Promise<void> {
       row.gas_used,
       row.confirm_seconds.toFixed(6),
       row.etherscan_url,
+      row.tx_hash_submit ?? "",
+      row.gas_used_submit ?? "",
+      row.tx_hash_revert ?? "",
+      row.gas_used_revert ?? "",
     ]),
   );
 

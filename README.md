@@ -137,11 +137,13 @@ Satu `event_group` menghasilkan satu JSON. `kab_kota` harus sama untuk semua bar
 
 ## Format CSV hasil
 
-`results/<network>/scenarios.csv`: `scenario,type,event_id,expected,observed,pass,tx_hash,gas_used,confirm_seconds,etherscan_url`
+`results/<network>/scenarios.csv`: `scenario,type,event_id,expected,observed,pass,tx_hash,gas_used,confirm_seconds,etherscan_url,tx_hash_submit,gas_used_submit,tx_hash_attest,gas_used_attest,tx_hash_amend,gas_used_amend`
 
 `results/<network>/gas-timing.csv`: `function,network,n,gas_median,gas_min,gas_max,seconds_median,seconds_min,seconds_max`
 
-`results/<network>/role-tests.csv`: `test,event_id,expected,observed,pass,tx_hash,gas_used,confirm_seconds,etherscan_url`
+`results/<network>/role-tests.csv`: `test,event_id,expected,observed,pass,tx_hash,gas_used,confirm_seconds,etherscan_url,tx_hash_submit,gas_used_submit,tx_hash_revert,gas_used_revert`
+
+Kolom `tx_hash` dan `gas_used` selalu berpasangan untuk satu transaksi. Kolom tambahan membawa pasangan hash dan gas untuk transaksi lain dalam skenario yang sama, termasuk submit, attest, dan amend pada S4 serta submit pada uji peran. Gas Sepolia pada CSV yang sudah ada diambil ulang dari receipt di chain memakai hash yang tercatat, tanpa mengirim ulang transaksi.
 
 Tautan transaksi memakai `sepolia.etherscan.io` untuk Sepolia dan dikosongkan untuk Hardhat.
 
