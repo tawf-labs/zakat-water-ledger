@@ -1,5 +1,5 @@
 scenario,type,event_id,expected,observed,pass,tx_hash,gas_used,confirm_seconds,etherscan_url
-S1,attested,TEST001,"diterima, menunggu verifikasi fisik, tanpa flag","flags=0, attester=0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",true,0x8e4c14dbd82ce79fc6e431cc7ef8285565c77eb2d562907884f6f4c16e0c1ccb,313442,0.002599,
-S2,flag,TEST002,flag NO_FIELD_EVIDENCE (1),flags=1,true,0xe09efb823b9b8a7d44d2ca3bf25976a29b455b2e153c7bf81edf757c732b3657,235336,0.000935,
+S1,attested,TEST001,"diterima, menunggu verifikasi fisik, tanpa flag","flags=0, attester=0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",true,0x9017c4d4e7301008f7a3e26341c629e8c821a196bbaebf2a39c09b783295d200,313442,0.002257,
+S2,flag,TEST002,flag NO_FIELD_EVIDENCE (1),flags=1,true,0x5a4e59dbe297171494fc336e7c3c7a615aa9073b58ad0c093cb75b64bd9cd19d,235336,0.000898,
 S3,rejection,TEST003,revert DocumentAlreadyUsed,revert DocumentAlreadyUsed(TEST001),true,,0,0.000000,
-S4,integrity (S4a + S4b),TEST004,verifyDocument false setelah edit off-chain; AMENDED_AFTER_ATTESTATION; versi 1 tetap terbaca,"before=true, after=false, flags=3, versi1.docHash=0x4164cd4151...",true,0x45848e394522827829e14896a253bc8097abf5d758ac8f7c9be2eca40132f11c,431092,0.006199,
+S4,integrity (S4a + S4b),TEST004,verifyDocument false setelah edit off-chain; AMENDED_AFTER_ATTESTATION; versi 1 tetap terbaca,"before=true, after=false, flags=3, versi1.docHash=0x4164cd4151...",true,0x89183576b0e92fcb8ed9a224ebfb5343b444a8b5a7eae69a81dc090551e142c1,431092,0.002043,

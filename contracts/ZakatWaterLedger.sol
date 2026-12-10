@@ -51,6 +51,7 @@ contract ZakatWaterLedger is AccessControl {
 
     error EventAlreadyExists(bytes32 eventId);
     error DocumentAlreadyUsed(bytes32 otherEventId);
+    error EmptyDocHash();
     error EmptyEvidence();
     error SelfAttestation();
     error UnknownEvent(bytes32 eventId);
@@ -77,7 +78,9 @@ contract ZakatWaterLedger is AccessControl {
         ActivityStatus activityStatus,
         bytes32 docHash
     ) external onlyRole(REPORTER_ROLE) {
-        require(docHash != bytes32(0), "empty docHash");
+        if (docHash == bytes32(0)) {
+            revert EmptyDocHash();
+        }
         if (_records[eventId].versions.length != 0) {
             revert EventAlreadyExists(eventId);
         }
@@ -140,7 +143,9 @@ contract ZakatWaterLedger is AccessControl {
         ActivityStatus newActivityStatus,
         string calldata reason
     ) external onlyRole(REPORTER_ROLE) {
-        require(newDocHash != bytes32(0), "empty docHash");
+        if (newDocHash == bytes32(0)) {
+            revert EmptyDocHash();
+        }
         LedgerRecord storage record = _records[eventId];
         uint256 length = record.versions.length;
         if (length == 0) {

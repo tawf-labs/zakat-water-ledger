@@ -6,6 +6,12 @@
  * akhir baris LF. docHash = keccak256(bytes JSON kanonik termasuk LF akhir).
  * Angka dan URL dari korpus disalin apa adanya. Tidak ada tebakan.
  *
+ * Satu event_group menghasilkan satu JSON. Semua baris berita dalam event_group
+ * itu dikumpulkan dalam array "berita" yang diurutkan berdasarkan id. Kab_kota
+ * harus sama untuk semua baris dalam satu event_group. ActivityStatus event
+ * adalah status paling maju di antara barisnya, dengan urutan Planned <
+ * FundsTransferred < FacilityInstalled < WaterDelivered.
+ *
  * Jalankan setelah menyalin empat sumber ke data/raw/ (lihat data/raw/README.md).
  * Skrip ini sengaja TIDAK dijalankan pada fase 1 karena data belum tersedia.
  */
@@ -15,15 +21,31 @@ import crypto from "node:crypto";
 import { keccak256, toUtf8Bytes } from "ethers";
 
 const ROOT = path.resolve(__dirname, "..");
-const RAW = path.join(ROOT, "data", "raw");
-const RECORDS = path.join(ROOT, "data", "records");
-const MANIFEST = path.join(ROOT, "data", "manifest.csv");
 
-interface CsvRow {
+export interface PrepareDataPaths {
+  rawDir: string;
+  recordsDir: string;
+  manifestPath: string;
+}
+
+export const DEFAULT_PATHS: PrepareDataPaths = {
+  rawDir: path.join(ROOT, "data", "raw"),
+  recordsDir: path.join(ROOT, "data", "records"),
+  manifestPath: path.join(ROOT, "data", "manifest.csv"),
+};
+
+export interface CsvRow {
   [key: string]: string;
 }
 
-function parseCsv(text: string): string[][] {
+export const STATUS_NAMES = [
+  "Planned",
+  "FundsTransferred",
+  "FacilityInstalled",
+  "WaterDelivered",
+] as const;
+
+export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -66,7 +88,7 @@ function parseCsv(text: string): string[][] {
   return rows.filter((candidate) => candidate.some((cell) => cell.trim().length > 0));
 }
 
-function toObjects(rows: string[][], source: string): CsvRow[] {
+export function toObjects(rows: string[][], source: string): CsvRow[] {
   if (rows.length === 0) {
     throw new Error(`[prepare-data] ${source} kosong`);
   }
@@ -83,7 +105,7 @@ function toObjects(rows: string[][], source: string): CsvRow[] {
   });
 }
 
-function canonicalize(value: unknown): string {
+export function canonicalize(value: unknown): string {
   if (value === null || typeof value !== "object") {
     return JSON.stringify(value);
   }
@@ -97,8 +119,8 @@ function canonicalize(value: unknown): string {
     .join(",")}}`;
 }
 
-function readCsv(file: string): CsvRow[] {
-  const full = path.join(RAW, file);
+function readCsv(rawDir: string, file: string): CsvRow[] {
+  const full = path.join(rawDir, file);
   if (!fs.existsSync(full)) {
     throw new Error(`[prepare-data] berkas tidak ditemukan: ${full}`);
   }
@@ -110,7 +132,7 @@ function csvCell(value: string | number): string {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-function hazardClassOf(kelas: string | undefined, eventId: string, code: string): number {
+export function hazardClassOf(kelas: string | undefined, eventId: string, code: string): number {
   if (kelas === undefined || kelas.trim().length === 0) {
     return 0; // unknown, sesuai PRD
   }
@@ -121,17 +143,112 @@ function hazardClassOf(kelas: string | undefined, eventId: string, code: string)
   );
 }
 
-function activityStatusOf(jenis: string): number {
+export function activityStatusOf(jenis: string): number {
   const text = jenis.toLowerCase();
   if (text.includes("drop")) return 3; // WaterDelivered
   if (/sumur|tandon|perpipaan|pipa/.test(text)) return 2; // FacilityInstalled
   return 0; // Planned, belum ada aturan lain dari peneliti
 }
 
-function main(): void {
-  const events = readCsv("04_korpus_berita_terverifikasi.csv");
-  const master = readCsv("01_master_kabkota_jawa.csv");
-  const irbi = readCsv("02_irbi_kabkota.csv");
+/** Status paling maju: Planned < FundsTransferred < FacilityInstalled < WaterDelivered. */
+export function mostAdvancedStatus(statuses: number[]): number {
+  return statuses.reduce((maximum, status) => Math.max(maximum, status), 0);
+}
+
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+export interface BuiltEvent {
+  eventId: string;
+  record: Record<string, unknown>;
+  code: string;
+  hazardClass: number;
+  activityStatus: number;
+}
+
+export function buildEvent(
+  eventId: string,
+  rows: CsvRow[],
+  codeByName: Map<string, string>,
+  riskByCode: Map<string, string>,
+  rawDir: string,
+): BuiltEvent {
+  const kabKotaWritten = rows[0].kab_kota ?? "";
+  const kabKota = kabKotaWritten.trim();
+  for (const row of rows) {
+    const other = (row.kab_kota ?? "").trim();
+    if (other !== kabKota) {
+      throw new Error(
+        `[prepare-data] kab_kota tidak konsisten untuk ${eventId}: "${kabKota}" dan "${other}", tidak menebak`,
+      );
+    }
+  }
+
+  const matches = [...codeByName.entries()].filter(([name]) => name === kabKota);
+  if (matches.length !== 1) {
+    throw new Error(
+      `[prepare-data] kab_kota "${kabKota}" pada ${eventId} tidak cocok tepat satu ` +
+        `nama_resmi di master (ditemukan ${matches.length}), tidak menebak`,
+    );
+  }
+  const code = matches[0][1];
+  if (!/^\d+$/.test(code)) {
+    throw new Error(`[prepare-data] kode_bps "${code}" bukan angka untuk ${eventId}`);
+  }
+  if (Number(code) > 65535) {
+    throw new Error(`[prepare-data] kode_bps ${code} tidak masuk uint16 untuk ${eventId}`);
+  }
+
+  const berita = rows.map((row) => {
+    const archiveId = (row.id ?? "").trim();
+    const archivePath = path.join(rawDir, "arsip_teks", `${archiveId}.txt`);
+    if (archiveId.length === 0 || !fs.existsSync(archivePath)) {
+      throw new Error(`[prepare-data] arsip teks tidak ditemukan untuk ${eventId}: ${archivePath}`);
+    }
+    const sha256 = crypto.createHash("sha256").update(fs.readFileSync(archivePath)).digest("hex");
+    return {
+      id: row.id ?? "",
+      url: row.url ?? "",
+      kecamatan: row.kecamatan ?? "",
+      desa: row.desa ?? "",
+      jenis_bantuan: row.jenis_bantuan ?? "",
+      volume_air_tertulis: row.volume_air_tertulis ?? "",
+      jumlah_penerima_tertulis: row.jumlah_penerima_tertulis ?? "",
+      nilai_dana_tertulis: row.nilai_dana_tertulis ?? "",
+      sumber_dana_tertulis: row.sumber_dana_tertulis ?? "",
+      sha256,
+    };
+  });
+  berita.sort(
+    (a, b) =>
+      compareText(a.id, b.id) ||
+      compareText(a.url, b.url) ||
+      compareText(a.sha256, b.sha256),
+  );
+
+  const hazardClass = hazardClassOf(riskByCode.get(code), eventId, code);
+  const activityStatus = mostAdvancedStatus(
+    rows.map((row) => activityStatusOf(row.jenis_bantuan ?? "")),
+  );
+
+  const record: Record<string, unknown> = {
+    eventId,
+    kab_kota: kabKotaWritten,
+    kode_bps: Number(code),
+    hazardClass,
+    bmkgStatus: 0, // tidak ada di korpus; 0 = unknown menurut PRD
+    activityStatus,
+    berita,
+  };
+
+  return { eventId, record, code, hazardClass, activityStatus };
+}
+
+export function prepareData(paths: PrepareDataPaths = DEFAULT_PATHS): number {
+  const events = readCsv(paths.rawDir, "04_korpus_berita_terverifikasi.csv");
+  const master = readCsv(paths.rawDir, "01_master_kabkota_jawa.csv");
+  const irbi = readCsv(paths.rawDir, "02_irbi_kabkota.csv");
 
   const codeByName = new Map<string, string>();
   for (const row of master) {
@@ -161,68 +278,28 @@ function main(): void {
     riskByCode.set(code, kelas);
   }
 
-  fs.mkdirSync(RECORDS, { recursive: true });
-
-  const seenEvents = new Set<string>();
-  const seenDocHashes = new Map<string, string>();
-  const manifestRows: string[] = ["eventId,kode_bps,hazardClass,activityStatus,docHash"];
-
+  const grouped = new Map<string, CsvRow[]>();
   for (const row of events) {
     const eventId = (row.event_group ?? "").trim();
     if (eventId.length === 0) {
       throw new Error("[prepare-data] baris korpus tanpa event_group");
     }
-    if (seenEvents.has(eventId)) {
-      throw new Error(`[prepare-data] event_group duplikat: ${eventId}`);
+    const group = grouped.get(eventId);
+    if (group === undefined) {
+      grouped.set(eventId, [row]);
+    } else {
+      group.push(row);
     }
-    seenEvents.add(eventId);
+  }
 
-    const kabKota = (row.kab_kota ?? "").trim();
-    const matches = [...codeByName.entries()].filter(([name]) => name === kabKota);
-    if (matches.length !== 1) {
-      throw new Error(
-        `[prepare-data] kab_kota "${kabKota}" pada ${eventId} tidak cocok tepat satu ` +
-          `nama_resmi di master (ditemukan ${matches.length}), tidak menebak`,
-      );
-    }
-    const code = matches[0][1];
-    if (!/^\d+$/.test(code)) {
-      throw new Error(`[prepare-data] kode_bps "${code}" bukan angka untuk ${eventId}`);
-    }
-    if (Number(code) > 65535) {
-      throw new Error(`[prepare-data] kode_bps ${code} tidak masuk uint16 untuk ${eventId}`);
-    }
+  fs.mkdirSync(paths.recordsDir, { recursive: true });
 
-    const archiveId = (row.id ?? "").trim();
-    const archiveRel = path.posix.join("arsip_teks", `${archiveId}.txt`);
-    const archivePath = path.join(RAW, "arsip_teks", `${archiveId}.txt`);
-    if (archiveId.length === 0 || !fs.existsSync(archivePath)) {
-      throw new Error(`[prepare-data] arsip teks tidak ditemukan untuk ${eventId}: ${archivePath}`);
-    }
-    const sha256 = crypto.createHash("sha256").update(fs.readFileSync(archivePath)).digest("hex");
+  const seenDocHashes = new Map<string, string>();
+  const manifestRows: string[] = ["eventId,kode_bps,hazardClass,activityStatus,docHash"];
 
-    const hazardClass = hazardClassOf(riskByCode.get(code), eventId, code);
-    const activityStatus = activityStatusOf(row.jenis_bantuan ?? "");
-
-    const record = {
-      eventId,
-      kab_kota: row.kab_kota ?? "",
-      kecamatan: row.kecamatan ?? "",
-      desa: row.desa ?? "",
-      jenis_bantuan: row.jenis_bantuan ?? "",
-      volume_air_tertulis: row.volume_air_tertulis ?? "",
-      jumlah_penerima_tertulis: row.jumlah_penerima_tertulis ?? "",
-      nilai_dana_tertulis: row.nilai_dana_tertulis ?? "",
-      sumber_dana_tertulis: row.sumber_dana_tertulis ?? "",
-      url: row.url ?? "",
-      arsip_teks: { file: archiveRel, sha256 },
-      kode_bps: Number(code),
-      hazardClass,
-      bmkgStatus: 0, // tidak ada di korpus; 0 = unknown menurut PRD
-      activityStatus,
-    };
-
-    const canonical = `${canonicalize(record)}\n`;
+  for (const [eventId, rows] of grouped) {
+    const built = buildEvent(eventId, rows, codeByName, riskByCode, paths.rawDir);
+    const canonical = `${canonicalize(built.record)}\n`;
     const docHash = keccak256(toUtf8Bytes(canonical));
     const earlier = seenDocHashes.get(docHash);
     if (earlier !== undefined) {
@@ -230,13 +307,13 @@ function main(): void {
     }
     seenDocHashes.set(docHash, eventId);
 
-    fs.writeFileSync(path.join(RECORDS, `${eventId}.json`), canonical, "utf8");
+    fs.writeFileSync(path.join(paths.recordsDir, `${eventId}.json`), canonical, "utf8");
     manifestRows.push(
       [
         eventId,
-        code,
-        hazardClass,
-        ["Planned", "FundsTransferred", "FacilityInstalled", "WaterDelivered"][activityStatus],
+        built.code,
+        built.hazardClass,
+        STATUS_NAMES[built.activityStatus],
         docHash,
       ]
         .map(csvCell)
@@ -244,17 +321,20 @@ function main(): void {
     );
   }
 
-  fs.writeFileSync(MANIFEST, `${manifestRows.join("\n")}\n`, "utf8");
-  console.log(`[prepare-data] ${seenEvents.size} JSON ditulis di ${RECORDS}`);
-  console.log(`[prepare-data] manifest ditulis di ${MANIFEST}`);
-  if (seenEvents.size !== 76) {
-    console.warn(`[prepare-data] jumlah event ${seenEvents.size}, paper mengharapkan 76`);
+  fs.writeFileSync(paths.manifestPath, `${manifestRows.join("\n")}\n`, "utf8");
+  console.log(`[prepare-data] ${grouped.size} JSON ditulis di ${paths.recordsDir}`);
+  console.log(`[prepare-data] manifest ditulis di ${paths.manifestPath}`);
+  if (grouped.size !== 76) {
+    console.warn(`[prepare-data] jumlah event ${grouped.size}, paper mengharapkan 76`);
   }
+  return grouped.size;
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
+if (require.main === module) {
+  try {
+    prepareData();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
 }

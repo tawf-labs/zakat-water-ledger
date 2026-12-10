@@ -53,6 +53,12 @@ On-chain: `eventId` (bytes32 dari event_group), `districtCode` (uint16 kode BPS)
 
 Off-chain JSON berisi kecamatan, desa, jenis bantuan, angka persis dari korpus, sumber dana, URL persis, SHA-256 setiap `arsip_teks/<id>.txt`, kode BPS, kelas risiko, status BMKG, dan status kegiatan. `docHash` tidak disimpan di dalam JSON karena tidak mungkin meng-hash bytes yang memuat hashnya sendiri. `docHash` hanya ada di `manifest.csv` dan di kontrak.
 
+## Pengelompokan berita per `event_group`
+
+`prepare-data.ts` menulis satu JSON per `event_group`, bukan satu JSON per baris berita. Korpus memiliki 110 baris berita tetapi 76 `event_group`, jadi beberapa baris berbagi satu kejadian. Field tingkat event adalah `eventId`, `kab_kota`, `kode_bps`, `hazardClass`, `bmkgStatus`, dan `activityStatus`. Array `berita` memuat satu item per baris berita, diurutkan berdasarkan `id` secara deterministik. Tiap item berisi `id`, `url`, field tertulis dari korpus (`kecamatan`, `desa`, `jenis_bantuan`, `volume_air_tertulis`, `jumlah_penerima_tertulis`, `nilai_dana_tertulis`, `sumber_dana_tertulis`) yang disalin persis, serta `sha256` dari `arsip_teks/<id>.txt`.
+
+`kab_kota` harus sama untuk semua baris dalam satu `event_group`. Jika ada yang berbeda, skrip berhenti dengan pesan yang menyebut `event_group` dan nilai yang bertentangan, tanpa menebak kode BPS. `kode_bps` dan `hazardClass` mengikuti `kab_kota` tersebut. `activityStatus` kejadian diambil dari status **paling maju** di antara barisnya, dengan urutan `Planned` (0) < `FundsTransferred` (1) < `FacilityInstalled` (2) < `WaterDelivered` (3). Aturan penurunan status dari `jenis_bantuan` tetap seperti PRD: mengandung `drop` menjadi `WaterDelivered`, mengandung `sumur`, `tandon`, `perpipaan`, atau `pipa` menjadi `FacilityInstalled`, selain itu `Planned`. `FundsTransferred` tersedia dalam urutan agregasi bila suatu saat ada aturan penurunan untuknya. `docHash` dihitung dari JSON kanonik lengkap termasuk array `berita`, sehingga perubahan pada satu berita mengubah hash kejadian.
+
 ## Flag dan keputusan desain
 
 Lihat `~/.cache/tawf-lead/zwl.md` untuk ringkasan keputusan. Ringkasnya:

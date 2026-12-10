@@ -195,6 +195,21 @@ describe("ZakatWaterLedger", () => {
       expect((await contract.getVersion(id(FIXTURE.a), 1)).docHash).to.equal(FIXTURE.docA);
     });
 
+    it("menolak docHash yang dipakai event lain", async () => {
+      const { contract, reporter } = await deploy();
+      await (
+        await contract.connect(reporter).submitRecord(id(FIXTURE.a), 3501, 1, 0, 0, FIXTURE.docA)
+      ).wait();
+      await (
+        await contract.connect(reporter).submitRecord(id(FIXTURE.b), 3502, 1, 0, 0, FIXTURE.docB)
+      ).wait();
+      await expect(
+        contract.connect(reporter).amendRecord(id(FIXTURE.a), FIXTURE.docB, 0, "pakai docHash event lain"),
+      )
+        .to.be.revertedWithCustomError(contract, "DocumentAlreadyUsed")
+        .withArgs(id(FIXTURE.b));
+    });
+
     it("menolak event yang tidak dikenal", async () => {
       const { contract, reporter } = await deploy();
       await expect(
