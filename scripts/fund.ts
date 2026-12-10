@@ -12,9 +12,30 @@ import { arbSepoliaRpcUrl } from "./networks";
 // Delayed Inbox untuk Arbitrum Sepolia, deployed di Ethereum Sepolia.
 // Sumber resmi: https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses
 // Tabel "Cross-chain messaging contracts", kolom "Arbitrum Sepolia", baris "Delayed Inbox".
-// Tanda tangan depositEth: https://docs.arbitrum.io/arbitrum-essentials/bridging/deposit/eth-and-messages
-const INBOX_ADDRESS = "0xaAe29B0366299461418F5324a79Afc425BE5ae21";
-const INBOX_ABI = ["function depositEth(address destAddr) payable returns (uint256)"];
+// Inbox yang deployed memakai depositEth() tanpa argumen. Fungsi itu mencreditkan
+// msg.sender di L2, jadi EOA yang memanggil menerima ETH di alamat yang sama.
+// Sumber implementasi: https://github.com/OffchainLabs/nitro-contracts/blob/main/src/bridge/Inbox.sol
+export const INBOX_ADDRESS = "0xaAe29B0366299461418F5324a79Afc425BE5ae21";
+export const INBOX_ABI = ["function depositEth() payable returns (uint256)"];
+export const DEPOSIT_ETH_SELECTOR = "0x439370b1";
+
+export interface DepositRequest {
+  to: string;
+  data: string;
+  value: bigint;
+}
+
+export function encodeDepositEth(): string {
+  return new ethers.Interface(INBOX_ABI).encodeFunctionData("depositEth");
+}
+
+export function buildDepositRequest(amountWei: bigint): DepositRequest {
+  return { to: INBOX_ADDRESS, data: encodeDepositEth(), value: amountWei };
+}
+
+export function l2RecipientForEoa(caller: string): string {
+  return ethers.getAddress(caller);
+}
 
 const FUND_AMOUNT_ETH = process.env.SEPOLIA_FUND_AMOUNT || "0.01";
 const BRIDGE_AMOUNT_ETH = process.env.ARBITRUM_BRIDGE_AMOUNT || "0.005";
@@ -84,8 +105,8 @@ async function main(): Promise<void> {
       `admin -> verifier ${FUND_AMOUNT_ETH} ETH di Ethereum Sepolia`,
   );
   console.log(
-    `[fund] rencana: tiap akun memanggil depositEth(alamat sendiri) ` +
-      `${BRIDGE_AMOUNT_ETH} ETH ke Arbitrum Sepolia`,
+    `[fund] rencana: tiap akun memanggil depositEth() dari dompetnya sendiri untuk ` +
+      `${BRIDGE_AMOUNT_ETH} ETH ke Arbitrum Sepolia, L2 mencreditkan alamat yang sama`,
   );
 
   if (DRY_RUN) {
@@ -104,17 +125,21 @@ async function main(): Promise<void> {
     console.log(`[fund] sepolia -> ${await recipient.getAddress()} tx=${tx.hash}`);
   }
 
+  // Setiap akun mengirim transaksi sendiri. depositEth() tanpa argumen memakai
+  // msg.sender sebagai penerima di L2, jadi tidak ada alamat tujuan yang salah.
   for (const account of accounts) {
-    const inbox = new ethers.Contract(INBOX_ADDRESS, INBOX_ABI, account);
-    const tx = await inbox.depositEth(await account.getAddress(), { value: bridgeWei });
+    const tx = await account.sendTransaction(buildDepositRequest(bridgeWei));
     await tx.wait();
-    console.log(`[fund] jembatan -> ${await account.getAddress()} tx=${tx.hash}`);
+    const recipient = l2RecipientForEoa(await account.getAddress());
+    console.log(`[fund] jembatan -> ${recipient} tx=${tx.hash}`);
   }
 
   await printBalances("after", accounts, l2);
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
+}
