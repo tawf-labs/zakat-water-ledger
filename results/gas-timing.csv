@@ -1,0 +1,6 @@
+function,network,n,gas_median,gas_min,gas_max,seconds_median,seconds_min,seconds_max
+grantReporter,hardhat,10,26572,26572,26572,0.000591,0.000489,0.000976
+grantVerifier,hardhat,10,26550,26550,26550,0.000542,0.000514,0.000623
+submitRecord,hardhat,10,235360,235348,235360,0.000795,0.000764,0.001523
+attest,hardhat,10,61030,61018,61030,0.0007,0.00061,0.002894
+amendRecord,hardhat,10,195576,195552,195576,0.000797,0.000725,0.000984
