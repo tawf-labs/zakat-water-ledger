@@ -1,0 +1,9 @@
+node_modules/
+artifacts/
+cache/
+typechain-types/
+coverage/
+results/
+data/
+deployments/
+package-lock.json

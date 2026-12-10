@@ -61,7 +61,11 @@ function corpusRow(
   ].join(",");
 }
 
-function writeFixture(paths: PrepareDataPaths, rows: string[], archives: Record<string, string>): void {
+function writeFixture(
+  paths: PrepareDataPaths,
+  rows: string[],
+  archives: Record<string, string>,
+): void {
   fs.mkdirSync(path.join(paths.rawDir, "arsip_teks"), { recursive: true });
   fs.writeFileSync(
     path.join(paths.rawDir, "04_korpus_berita_terverifikasi.csv"),
@@ -148,13 +152,7 @@ describe("prepare-data", () => {
     expect(manifest[0]).to.equal("eventId,kode_bps,hazardClass,activityStatus,docHash");
     expect(manifest).to.have.length(2);
     expect(manifest[1]).to.equal(
-      [
-        "ETEST1",
-        "3501",
-        "2",
-        "WaterDelivered",
-        keccak256(toUtf8Bytes(canonical)),
-      ].join(","),
+      ["ETEST1", "3501", "2", "WaterDelivered", keccak256(toUtf8Bytes(canonical))].join(","),
     );
   });
 
@@ -163,16 +161,26 @@ describe("prepare-data", () => {
     writeFixture(
       paths,
       [
-        corpusRow("ETEST1", "Kabupaten Contoh", "NEWS001", "Rencana kegiatan", "https://example.test/a"),
-        corpusRow("ETEST1", "Kabupaten Contoh", "NEWS002", "Pembangunan tandon", "https://example.test/b"),
+        corpusRow(
+          "ETEST1",
+          "Kabupaten Contoh",
+          "NEWS001",
+          "Rencana kegiatan",
+          "https://example.test/a",
+        ),
+        corpusRow(
+          "ETEST1",
+          "Kabupaten Contoh",
+          "NEWS002",
+          "Pembangunan tandon",
+          "https://example.test/b",
+        ),
       ],
       { NEWS001: "isi arsip satu", NEWS002: "isi arsip dua" },
     );
 
     expect(prepareData(paths)).to.equal(1);
-    const record = JSON.parse(
-      fs.readFileSync(path.join(paths.recordsDir, "ETEST1.json"), "utf8"),
-    );
+    const record = JSON.parse(fs.readFileSync(path.join(paths.recordsDir, "ETEST1.json"), "utf8"));
     expect(record.activityStatus).to.equal(2); // FacilityInstalled mengalahkan Planned
     expect(activityStatusOf("Dropping air")).to.equal(3);
     expect(activityStatusOf("Pembuatan sumur")).to.equal(2);
@@ -187,7 +195,13 @@ describe("prepare-data", () => {
     writeFixture(
       paths,
       [
-        corpusRow("ETEST1", "Kabupaten Contoh", "NEWS001", "Dropping air", "https://example.test/a"),
+        corpusRow(
+          "ETEST1",
+          "Kabupaten Contoh",
+          "NEWS001",
+          "Dropping air",
+          "https://example.test/a",
+        ),
         corpusRow("ETEST1", "Kabupaten Lain", "NEWS002", "Dropping air", "https://example.test/b"),
       ],
       { NEWS001: "isi arsip satu", NEWS002: "isi arsip dua" },

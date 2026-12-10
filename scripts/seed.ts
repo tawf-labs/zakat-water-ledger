@@ -33,7 +33,11 @@ function readManifest(): ManifestRow[] {
     .readFileSync(file, "utf8")
     .split(/\r?\n/)
     .filter((line) => line.trim().length > 0);
-  const header = lines.shift()?.split(",").map((cell) => cell.trim()) ?? [];
+  const header =
+    lines
+      .shift()
+      ?.split(",")
+      .map((cell) => cell.trim()) ?? [];
   const expected = ["eventId", "kode_bps", "hazardClass", "activityStatus", "docHash"];
   if (header.join(",") !== expected.join(",")) {
     throw new Error(`[seed] header manifest tidak sesuai: ${header.join(",")}`);
@@ -75,7 +79,9 @@ async function main(): Promise<void> {
   )) as unknown as ZakatWaterLedger;
 
   const rows = readManifest().slice(0, 20);
-  console.log(`[seed] network=${networkName} kontrak=${deployment.contract_address} jumlah=${rows.length}`);
+  console.log(
+    `[seed] network=${networkName} kontrak=${deployment.contract_address} jumlah=${rows.length}`,
+  );
 
   if (!(await contract.hasRole(await contract.REPORTER_ROLE(), reporter.address))) {
     await (await contract.connect(admin).grantReporter(reporter.address)).wait();

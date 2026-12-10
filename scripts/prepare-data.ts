@@ -222,9 +222,7 @@ export function buildEvent(
   });
   berita.sort(
     (a, b) =>
-      compareText(a.id, b.id) ||
-      compareText(a.url, b.url) ||
-      compareText(a.sha256, b.sha256),
+      compareText(a.id, b.id) || compareText(a.url, b.url) || compareText(a.sha256, b.sha256),
   );
 
   const hazardClass = hazardClassOf(riskByCode.get(code), eventId, code);
@@ -309,13 +307,7 @@ export function prepareData(paths: PrepareDataPaths = DEFAULT_PATHS): number {
 
     fs.writeFileSync(path.join(paths.recordsDir, `${eventId}.json`), canonical, "utf8");
     manifestRows.push(
-      [
-        eventId,
-        built.code,
-        built.hazardClass,
-        STATUS_NAMES[built.activityStatus],
-        docHash,
-      ]
+      [eventId, built.code, built.hazardClass, STATUS_NAMES[built.activityStatus], docHash]
         .map(csvCell)
         .join(","),
     );

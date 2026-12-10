@@ -26,7 +26,9 @@ const hash = (value: string): string => keccak256(toUtf8Bytes(value));
 /** Ganti dengan empat event nyata dari manifest.csv untuk menjalankan paper. */
 const REAL_EVENT_IDS_FOR_PAPER = ["E001", "E002", "E003", "E004"];
 const PAPER_MODE = process.env.ZWL_PAPER === "true";
-const EVENT_IDS = PAPER_MODE ? REAL_EVENT_IDS_FOR_PAPER : ["TEST001", "TEST002", "TEST003", "TEST004"];
+const EVENT_IDS = PAPER_MODE
+  ? REAL_EVENT_IDS_FOR_PAPER
+  : ["TEST001", "TEST002", "TEST003", "TEST004"];
 
 interface TimedTx {
   transactionHash: string;
@@ -113,7 +115,9 @@ async function main(): Promise<void> {
   const contract = await factory.deploy();
   await contract.waitForDeployment();
   const address = await contract.getAddress();
-  console.log(`[scenarios] network=${network.name} kontrak=${address} mode=${PAPER_MODE ? "paper" : "fixture"}`);
+  console.log(
+    `[scenarios] network=${network.name} kontrak=${address} mode=${PAPER_MODE ? "paper" : "fixture"}`,
+  );
 
   await (await contract.grantReporter(reporter.address)).wait();
   await (await contract.grantVerifier(verifier.address)).wait();
@@ -124,9 +128,7 @@ async function main(): Promise<void> {
 
   // S1: submit dan attest oleh akun berbeda, tanpa flag.
   const s1 = id(EVENT_IDS[0]);
-  const s1Submit = await send(
-    contract.connect(reporter).submitRecord(s1, 3501, 2, 0, 3, doc1),
-  );
+  const s1Submit = await send(contract.connect(reporter).submitRecord(s1, 3501, 2, 0, 3, doc1));
   const s1Attest = await send(contract.connect(verifier).attest(s1, 1, evidence));
   const s1Flags = await contract.flagsOf(s1);
   const s1Pass = s1Flags === 0n;
@@ -166,9 +168,7 @@ async function main(): Promise<void> {
   const s3 = id(EVENT_IDS[2]);
   let s3Observed = "tidak ada revert";
   try {
-    await contract
-      .connect(reporter)
-      .submitRecord.staticCall(s3, 3503, 1, 0, 0, doc1);
+    await contract.connect(reporter).submitRecord.staticCall(s3, 3503, 1, 0, 0, doc1);
   } catch (error) {
     s3Observed = error instanceof Error ? error.message : String(error);
   }
@@ -190,9 +190,7 @@ async function main(): Promise<void> {
   // S4b: amendRecord setelah attest -> AMENDED_AFTER_ATTESTATION, versi lama tetap terbaca.
   const s4 = id(EVENT_IDS[3]);
   const doc4 = hash("TEST-DOC-004-ORIGINAL");
-  const s4Submit = await send(
-    contract.connect(reporter).submitRecord(s4, 3504, 2, 0, 3, doc4),
-  );
+  const s4Submit = await send(contract.connect(reporter).submitRecord(s4, 3504, 2, 0, 3, doc4));
   const beforeEdit = await contract.verifyDocument(s4, doc4);
   const afterEdit = await contract.verifyDocument(s4, hash("TEST-DOC-004-EDITED-DITAMBAH-ANGKA"));
   await send(contract.connect(verifier).attest(s4, 1, hash("TEST-FIELD-EVIDENCE-004")));
@@ -203,10 +201,7 @@ async function main(): Promise<void> {
   const s4Flags = await contract.flagsOf(s4);
   const oldVersion = await contract.getVersion(s4, 1);
   const s4Pass =
-    beforeEdit &&
-    !afterEdit &&
-    (s4Flags & 2n) === 2n &&
-    (oldVersion.docHash as string) === doc4;
+    beforeEdit && !afterEdit && (s4Flags & 2n) === 2n && (oldVersion.docHash as string) === doc4;
   scenarios.push({
     scenario: "S4",
     type: "integrity (S4a + S4b)",
@@ -253,10 +248,7 @@ async function main(): Promise<void> {
 
   // Pengukuran: 10 ulangan per fungsi, median dan rentang.
   const timingRows: TimingRow[] = [];
-  async function measure(
-    name: string,
-    run: (index: number) => Promise<TimedTx>,
-  ): Promise<void> {
+  async function measure(name: string, run: (index: number) => Promise<TimedTx>): Promise<void> {
     const gasValues: number[] = [];
     const secondsValues: number[] = [];
     for (let index = 0; index < REPETITIONS; index += 1) {
@@ -289,11 +281,7 @@ async function main(): Promise<void> {
     ),
   );
   await measure("attest", async (index) =>
-    send(
-      contract
-        .connect(verifier)
-        .attest(timingId(index), 1, hash(`TIMING-EVIDENCE-${index}`)),
-    ),
+    send(contract.connect(verifier).attest(timingId(index), 1, hash(`TIMING-EVIDENCE-${index}`))),
   );
   await measure("amendRecord", async (index) =>
     send(
